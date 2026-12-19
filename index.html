@@ -189,17 +189,31 @@ function renderDone(){
  root.innerHTML=header()+`<div class="card screen done"><svg class="check" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M26 43l11 11 21-23"/></svg><h2>Vielen Dank!</h2><p class="sub">Deine Antworten sind angekommen.</p><p class="thx">Danke, du bist Gold wert! Deine Meinung macht Nighture besser. Erzähl gern deinen Liebsten von der App. ❤️✨</p></div>`;
 }
 function b64(o){const u=unescape(encodeURIComponent(JSON.stringify(o)));return btoa(u)}
+function bar(v,max){const n=Math.round(v/max*10);return "█".repeat(n)+"░".repeat(10-n)}
+function scores(r){
+ const funkN=(r.funk||[]).filter(i=>i!==6).length;
+ const nutz=r.nutz/4,ges=r.gesamt/5,pre=r.preis/4,fun=funkN/6;
+ return{funkN,nutz,ges,pre,fun,fit:Math.round(100*(0.35*nutz+0.30*ges+0.20*fun+0.15*pre))}}
 function readable(rec){
- const L=[["Gruppe",GN[rec.group]]];
- Q.forEach(q=>{let a=rec[q.id];if(a===undefined)return;L.push([q.t,Array.isArray(a)?a.map(i=>q.o[i]).join(", "):q.o[a]])});
- if(rec.note)L.push(["Anmerkung",rec.note]);
- return L.map(x=>x[0]+": "+x[1]).join("\n")}
+ const sc=scores(rec),a=(id)=>{const q=QI[id],v=rec[id];return Array.isArray(v)?v.map(i=>q.o[i]).join(", "):q.o[v]};
+ const L=[];
+ L.push("NIGHTURE UMFRAGE · NEUE ANTWORT","","AUF EINEN BLICK",
+  "Gruppe:               "+GN[rec.group],
+  "Passung:              "+bar(sc.fit,100)+"  "+sc.fit+" von 100",
+  "Nutzungsbereitschaft: "+bar(sc.nutz*100,100)+"  "+a("nutz"),
+  "Gesamteindruck:       "+bar(sc.ges*100,100)+"  "+a("gesamt"),
+  "Preisgefühl:          "+bar(sc.pre*100,100)+"  "+a("preis"),
+  "Funktionsinteresse:   "+bar(sc.fun*100,100)+"  "+sc.funkN+" von 6",
+  "","DETAILS");
+ [["schicht","Schichtsystem"],["branche","Branche"],["schlaf","Schlaf zurzeit"],["funk","Gewünschte Funktionen"],["nutz","Regelmäßige Nutzung"],["gesamt","Gesamteindruck"],["preis","Monatspreis"]].forEach(([id,l])=>L.push(l+": "+a(id)));
+ L.push("","ANMERKUNG",rec.note||"(keine)");
+ return L.join("\n")}
 async function submit(){
  const btn=$("#nx");btn.disabled=true;btn.textContent="Sende …";
  if(ACCESS_KEY.startsWith("HIER")){S.err="Der Versand ist noch nicht eingerichtet (Zugangsschlüssel fehlt).";return render()}
  const id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  const rec={id,group:S.group,schicht:S.ans.schicht,branche:S.ans.branche,schlaf:S.ans.schlaf,funk:S.ans.funk,nutz:S.ans.nutz,preis:S.ans.preis,gesamt:S.ans.gesamt,note:(S.note||"").slice(0,500),ts:Date.now()};
- const body={access_key:ACCESS_KEY,subject:"Nighture Umfrage · "+GN[rec.group],from_name:"Nighture Umfrage",botcheck:"",
+ const body={access_key:ACCESS_KEY,subject:"Nighture Umfrage · "+GN[rec.group]+" · Passung "+scores(rec).fit+"/100",from_name:"Nighture Umfrage",botcheck:"",
   message:readable(rec)+"\n\n--\nNDATA["+b64(rec)+"]"};
  try{
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
