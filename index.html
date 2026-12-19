@@ -166,7 +166,7 @@ function renderGroup(){
  root.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.group=b.dataset.g;S.step=1;S.dir=1;render();snap()});
 }
 function renderDone(){
- root.innerHTML=header()+`<div class="card screen done"><svg class="check" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M26 43l11 11 21-23"/></svg><h2>Vielen Dank!</h2><p class="sub">Deine Antworten sind angekommen.</p><p class="thx">Du trägst einen großen Teil zur Entwicklung von Nighture bei. Dank dir wird die App besser und passt am Ende zu mehr Menschen und ihrem Alltag. Mach’s gut, und bleib genauso neugierig. ✨</p></div>`;
+ root.innerHTML=header()+`<div class="card screen done"><svg class="check" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M26 43l11 11 21-23"/></svg><h2>Vielen Dank!</h2><p class="sub">Deine Antworten sind angekommen.</p><p class="thx">Danke, du bist Gold wert! Deine Meinung macht Nighture besser. Mehr Aufwand war’s nicht, versprochen. ✨</p></div>`;
 }
 function b64(o){const u=unescape(encodeURIComponent(JSON.stringify(o)));return btoa(u)}
 function readable(rec){
@@ -303,15 +303,11 @@ function corr(a){const hi=a.filter(r=>r.schlaf>=2),lo=a.filter(r=>r.schlaf<=1);
 
 /* ---------- Teilen ---------- */
 function showPass(){
- let g="gym";try{g=localStorage.getItem("nighture-pass")||"gym"}catch(e){}
  root.className="wrap";
- const draw=()=>{const u=BASE+"#"+g;const q=qrcode(0,"M");q.addData(u);q.make();
-  root.innerHTML=`<img class="logo" src="${LOGO}" alt="Nighture Logo"><h1>Mach mit bei unserer Umfrage</h1><p class="sub">Kamera öffnen und den Code scannen. Dauert unter einer Minute.</p>
-  <div style="text-align:center"><div class="box" style="background:#fff;border-radius:22px;padding:16px;display:inline-block;line-height:0;width:min(78vw,340px)">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div></div>
-  <div class="chips" style="justify-content:center;margin-top:18px">${GROUPS.map(x=>`<button class="chip ${x[0]===g?"on":""}" data-g="${x[0]}">${x[1]}</button>`).join("")}</div>
-  <p class="small" style="text-align:center">Tipp: In Safari „Teilen“ → „Zum Home-Bildschirm“, dann öffnet sich der Code mit einem Tipp.</p>`;
-  root.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{g=b.dataset.g;try{localStorage.setItem("nighture-pass",g)}catch(e){}draw()})};
- draw()}
+ const q=qrcode(0,"M");q.addData(BASE);q.make();
+ root.innerHTML=`<img class="logo" src="${LOGO}" alt="Nighture Logo"><h1>Mach mit bei unserer Umfrage</h1>
+ <div style="text-align:center;margin-top:18px"><div class="box" style="background:#fff;border-radius:22px;padding:16px;display:inline-block;line-height:0;width:min(78vw,340px)">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div></div>`;
+}
 function showShare(){
  root.className="wrap wide";
  root.innerHTML=header()+navHtml()+`<h2 style="text-align:center">Links &amp; QR-Codes</h2><p class="sub">Pro Gruppe ein eigener Link. Wer darüber startet, wird automatisch der Gruppe zugeordnet.</p>
