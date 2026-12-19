@@ -109,7 +109,7 @@ const Q=[
 {id:"funk",t:"Was davon würdest du in einer App für Schlaf und Alltag gern nutzen? (Mehrfachauswahl möglich)",type:"multi",o:["Wecker","Morgen- und Abendroutine","Journal","Ziele","Atem- und Klangübungen","Selbstverpflichtung","Keines davon"]},
 {id:"nutz",t:"Wie wahrscheinlich würdest du eine solche App regelmäßig nutzen?",type:"slider",o:["Sehr unwahrscheinlich","Eher unwahrscheinlich","Weiß nicht","Eher wahrscheinlich","Sehr wahrscheinlich"]},
 {id:"gesamt",t:"Wie ist dein Gesamteindruck von der Idee dieser App?",type:"single",o:["Gar nicht gut","Eher nicht gut","Neutral","Eher gut","Sehr gut","Der Hammer: absolute Spitzenklasse"]},
-{id:"preis",t:"Wie viel würdest du für diesen Mehrwert im Monat zahlen?",type:"single",o:["Nichts, nur kostenlos","5,99 € · Einstieg","7,99 € · Solide","12,99 € · Hochwertig","19,99 € · Premium"]}
+{id:"preis",t:"Wie viel würdest du für diesen Mehrwert im Monat zahlen?",type:"single",o:["Nichts, nur kostenlos","5,99 € · Einstieg","7,99 € · Solide","12,99 € · Hochwertig","17,99 € · Premium"]}
 ];
 const QI=Object.fromEntries(Q.map(q=>[q.id,q]));
 const $=s=>document.querySelector(s), root=$("#root");
@@ -186,7 +186,7 @@ function renderGroup(){
  $("#gnx").onclick=()=>{if(!S.group)return;S.step=1;S.dir=1;render();snap()};
 }
 function renderDone(){
- root.innerHTML=header()+`<div class="card screen done"><svg class="check" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M26 43l11 11 21-23"/></svg><h2>Vielen Dank!</h2><p class="sub">Deine Antworten sind angekommen.</p><p class="thx">Danke, du bist Gold wert! Deine Meinung macht Nighture besser. Erzähl gern deinen Liebsten von der App. ❤️</p></div>`;
+ root.innerHTML=header()+`<div class="card screen done"><svg class="check" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M26 43l11 11 21-23"/></svg><h2>Vielen Dank!</h2><p class="sub">Deine Antworten sind angekommen.</p><p class="thx">Danke, du bist Gold wert! Deine Meinung macht Nighture besser. Erzähl gern deinen Liebsten von der App. ❤️✨</p></div>`;
 }
 function b64(o){const u=unescape(encodeURIComponent(JSON.stringify(o)));return btoa(u)}
 function readable(rec){
