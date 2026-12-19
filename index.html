@@ -106,10 +106,10 @@ const Q=[
 {id:"schicht",t:"Arbeitest du im Schichtsystem?",type:"single",o:["Ja","Nein"]},
 {id:"branche",t:"In welcher Branche arbeitest du?",type:"single",o:["Gesundheit und Pflege","Industrie und Produktion","Handel und Verkauf","Gastronomie und Hotellerie","Verkehr und Logistik","Bau und Handwerk","Büro, Verwaltung und Finanzen","IT und Technik","Bildung und Soziales","Sicherheit und öffentlicher Dienst","Gerade nicht berufstätig (Schule, Studium, Ruhestand)","Andere Branche"]},
 {id:"schlaf",t:"Wie würdest du deinen Schlaf zurzeit beschreiben?",type:"single",o:["Sehr gut","Eher gut","Eher schlecht","Sehr schlecht"]},
-{id:"funk",t:"Welche dieser Dinge interessieren dich? (Mehrfachauswahl möglich)",type:"multi",o:["Wecker","Morgen- und Abendroutine","Journal","Ziele","Atem- und Klangübungen","Selbstverpflichtung","Keines davon"]},
+{id:"funk",t:"Was davon würdest du in einer App für Schlaf und Alltag gern nutzen? (Mehrfachauswahl möglich)",type:"multi",o:["Wecker","Morgen- und Abendroutine","Journal","Ziele","Atem- und Klangübungen","Selbstverpflichtung","Keines davon"]},
 {id:"nutz",t:"Wie wahrscheinlich würdest du eine solche App regelmäßig nutzen?",type:"slider",o:["Sehr unwahrscheinlich","Eher unwahrscheinlich","Weiß nicht","Eher wahrscheinlich","Sehr wahrscheinlich"]},
-{id:"preis",t:"Wie viel würdest du für diesen Mehrwert im Monat zahlen?",type:"single",o:["Nichts, nur kostenlos","5,99 € · Einstieg","7,99 € · Solide","12,99 € · Hochwertig","19,99 € · Premium"]},
-{id:"gesamt",t:"Wie ist dein Gesamteindruck von der Idee dieser App?",type:"single",o:["Gar nicht gut","Eher nicht gut","Neutral","Eher gut","Sehr gut","Der Hammer: absolute Spitzenklasse"]}
+{id:"gesamt",t:"Wie ist dein Gesamteindruck von der Idee dieser App?",type:"single",o:["Gar nicht gut","Eher nicht gut","Neutral","Eher gut","Sehr gut","Der Hammer: absolute Spitzenklasse"]},
+{id:"preis",t:"Wie viel würdest du für diesen Mehrwert im Monat zahlen?",type:"single",o:["Nichts, nur kostenlos","5,99 € · Einstieg","7,99 € · Solide","12,99 € · Hochwertig","19,99 € · Premium"]}
 ];
 const QI=Object.fromEntries(Q.map(q=>[q.id,q]));
 const $=s=>document.querySelector(s), root=$("#root");
@@ -131,6 +131,7 @@ function render(){
  if(S.sent)return renderDone();
  if(S.step===0&&!S.fixed)return renderGroup();
  const off=S.fixed?0:1,total=Q.length+off;
+ if(S.step===Q.length+1)return renderNote(off,total);
  if(S.step===0){S.step=1}
  const q=Q[S.step-1],pct=Math.round((S.step-1+off)/total*100);
  const cur=S.ans[q.id];
@@ -142,9 +143,8 @@ function render(){
  const last=S.step===Q.length;
  root.innerHTML=header()+`<div class="bar"><b style="width:${pct}%"></b></div><div class="step">Frage ${S.step+off} von ${total}</div>
  <div class="screen ${S.dir<0?"back":""} card"><h2>${esc(q.t)}</h2>${opts}
- ${last?`<textarea id="note" placeholder="Optional: Möchtest du noch etwas anmerken?">${esc(S.note)}</textarea>`:""}
  ${S.err?`<div class="err">${esc(S.err)}</div>`:""}
- <div class="btns"><button class="btn" id="bk">Zurück</button><button class="btn pri" id="nx" ${ready?"":"disabled"}>${last?"Absenden":"Weiter"}</button></div></div>
+ <div class="btns"><button class="btn" id="bk">Zurück</button><button class="btn pri" id="nx" ${ready?"":"disabled"}>Weiter</button></div></div>
 `;
  requestAnimationFrame(()=>{const b=$(".bar b");if(b)b.style.width=Math.round((S.step-(ready?0:1)+off)/total*100)+"%"});
  const rg=$("#rg");if(rg){const up=()=>{const v=+rg.value;S.ans[q.id]=v;$("#sv").textContent=q.o[v];$(".sl").classList.remove("unset");document.querySelectorAll(".ticks i").forEach((x,i)=>x.classList.toggle("on",i===v));$("#nx").disabled=false;snap()};rg.addEventListener("input",up);rg.addEventListener("change",up)}
@@ -159,9 +159,19 @@ function render(){
   const bb=$(".bar b");if(bb)bb.style.width=Math.round((S.step-(ok?0:1)+off)/total*100)+"%";
   snap()});
  $("#bk").onclick=()=>{S.dir=-1;S.err="";if(S.step>1)S.step--;else{S.step=0}render()};
- $("#nx").onclick=()=>{if($("#note"))S.note=$("#note").value;S.err="";S.dir=1;if(last)return submit();S.step++;render()};
- if($("#note"))$("#note").oninput=e=>S.note=e.target.value;
+ $("#nx").onclick=()=>{S.err="";S.dir=1;S.step++;render()};
  if(S.step===1&&S.fixed)$("#bk").style.visibility="hidden";
+}
+function renderNote(off,total){
+ root.innerHTML=header()+`<div class="bar"><b style="width:${Math.round((Q.length+off-1)/total*100)}%"></b></div><div class="step">Fast geschafft</div>
+ <div class="screen ${S.dir<0?"back":""} card"><h2>Möchtest du noch etwas anmerken?</h2>
+ <textarea id="note" placeholder="Deine Anmerkung …">${esc(S.note)}</textarea>
+ ${S.err?`<div class="err">${esc(S.err)}</div>`:""}
+ <div class="btns"><button class="btn" id="bk">Zurück</button><button class="btn pri" id="nx">Absenden</button></div></div>`;
+ requestAnimationFrame(()=>{const b=$(".bar b");if(b)b.style.width="100%"});
+ $("#note").oninput=e=>{S.note=e.target.value;snap()};
+ $("#bk").onclick=()=>{S.note=$("#note").value;S.dir=-1;S.err="";S.step--;render()};
+ $("#nx").onclick=()=>{S.note=$("#note").value;S.err="";submit()};
 }
 function renderGroup(){
  const tot=Q.length+1;
