@@ -29,14 +29,14 @@ h3{font-size:15px;margin:0 0 10px;color:var(--acc)}
 .screen.back{animation-name:inb}
 @keyframes in{from{opacity:0;transform:translateX(26px)}}
 @keyframes inb{from{opacity:0;transform:translateX(-26px)}}
-.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--tx);border-radius:14px;padding:14px;margin:0 0 10px;font:inherit;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
-.opt:active{transform:scale(.98)}
-.opt .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--mut);transition:.2s;display:grid;place-items:center}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--tx);border-radius:14px;padding:14px;margin:0 0 10px;font:inherit;cursor:pointer;transition:transform .18s ease,background .28s ease,border-color .28s ease}
+.opt:active{transform:scale(.985)}
+.opt .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--mut);transition:border-color .28s ease,background .28s ease,box-shadow .28s ease;display:grid;place-items:center}
 .opt.multi .dot{border-radius:6px}
 .opt.sel{background:rgba(201,214,255,.14);border-color:var(--acc)}
 .opt.sel .dot{border-color:var(--acc);background:var(--acc);box-shadow:inset 0 0 0 3px #0b0d14}
 .btns{display:flex;gap:10px;margin-top:14px}
-.btn{flex:1;font:inherit;font-weight:600;border-radius:14px;padding:14px;border:1px solid var(--line);background:transparent;color:var(--tx);cursor:pointer;transition:.2s}
+.btn{flex:1;font:inherit;font-weight:600;border-radius:14px;padding:14px;border:1px solid var(--line);background:transparent;color:var(--tx);cursor:pointer;transition:opacity .28s ease,transform .18s ease}
 .btn.pri{background:linear-gradient(135deg,#dfe7ff,#ffd9bd);color:#0b0d14;border:0}
 .btn:disabled{opacity:.35;cursor:default}
 .btn.sm{flex:none;padding:8px 12px;font-size:14px}
@@ -152,7 +152,12 @@ function render(){
   if(q.type==="multi"){let a=S.ans[q.id]||[];const none=q.o.length-1;
    if(i===none)a=a.includes(i)?[]:[i];else{a=a.filter(x=>x!==none);a=a.includes(i)?a.filter(x=>x!==i):[...a,i]}
    S.ans[q.id]=a}else S.ans[q.id]=i;
-  S.dir=0;render();snap()});
+  const cur2=S.ans[q.id];
+  root.querySelectorAll(".opt").forEach((x,k)=>x.classList.toggle("sel",q.type==="multi"?(cur2||[]).includes(k):cur2===k));
+  const ok=q.type==="multi"?(cur2||[]).length>0:cur2!==undefined;
+  $("#nx").disabled=!ok;
+  const bb=$(".bar b");if(bb)bb.style.width=Math.round((S.step-(ok?0:1)+off)/total*100)+"%";
+  snap()});
  $("#bk").onclick=()=>{S.dir=-1;S.err="";if(S.step>1)S.step--;else{S.step=0;if(!S.fixed)S.group=null}render()};
  $("#nx").onclick=()=>{if($("#note"))S.note=$("#note").value;S.err="";S.dir=1;if(last)return submit();S.step++;render()};
  if($("#note"))$("#note").oninput=e=>S.note=e.target.value;
