@@ -129,7 +129,7 @@ addEventListener("hashchange",route);
 function header(){return `<img class="logo" src="${LOGO}" alt="Nighture Logo"><h1>Nighture</h1>`}
 function render(){
  if(S.sent)return renderDone();
- if(S.step===0&&!S.group)return renderGroup();
+ if(S.step===0&&!S.fixed)return renderGroup();
  const off=S.fixed?0:1,total=Q.length+off;
  if(S.step===0){S.step=1}
  const q=Q[S.step-1],pct=Math.round((S.step-1+off)/total*100);
@@ -158,17 +158,22 @@ function render(){
   $("#nx").disabled=!ok;
   const bb=$(".bar b");if(bb)bb.style.width=Math.round((S.step-(ok?0:1)+off)/total*100)+"%";
   snap()});
- $("#bk").onclick=()=>{S.dir=-1;S.err="";if(S.step>1)S.step--;else{S.step=0;if(!S.fixed)S.group=null}render()};
+ $("#bk").onclick=()=>{S.dir=-1;S.err="";if(S.step>1)S.step--;else{S.step=0}render()};
  $("#nx").onclick=()=>{if($("#note"))S.note=$("#note").value;S.err="";S.dir=1;if(last)return submit();S.step++;render()};
  if($("#note"))$("#note").oninput=e=>S.note=e.target.value;
  if(S.step===1&&S.fixed)$("#bk").style.visibility="hidden";
 }
 function renderGroup(){
  const tot=Q.length+1;
+ const sel=S.group;
  root.innerHTML=header()+`<div class="bar"><b style="width:0"></b></div><div class="step">Frage 1 von ${tot}</div>
- <div class="screen card"><h2>Woher kennen wir uns?</h2>${GROUPS.map(g=>`<button class="opt single" data-g="${g[0]}"><span class="dot"></span><span>${g[2]}</span></button>`).join("")}</div>`;
- requestAnimationFrame(()=>{const b=$(".bar b");if(b)b.style.width=Math.round(1/tot*100)+"%"});
- root.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.group=b.dataset.g;S.step=1;S.dir=1;render();snap()});
+ <div class="screen card"><h2>Woher kennen wir uns?</h2>${GROUPS.map(g=>`<button class="opt single ${sel===g[0]?"sel":""}" data-g="${g[0]}"><span class="dot"></span><span>${g[2]}</span></button>`).join("")}
+ <div class="btns"><button class="btn pri" id="gnx" ${sel?"":"disabled"}>Weiter</button></div></div>`;
+ requestAnimationFrame(()=>{const b=$(".bar b");if(b)b.style.width=(S.group?Math.round(1/tot*100):0)+"%"});
+ root.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.group=b.dataset.g;
+  root.querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel",x===b));
+  $("#gnx").disabled=false;$(".bar b").style.width=Math.round(1/tot*100)+"%";snap()});
+ $("#gnx").onclick=()=>{if(!S.group)return;S.step=1;S.dir=1;render();snap()};
 }
 function renderDone(){
  root.innerHTML=header()+`<div class="card screen done"><svg class="check" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M26 43l11 11 21-23"/></svg><h2>Vielen Dank!</h2><p class="sub">Deine Antworten sind angekommen.</p><p class="thx">Danke, du bist Gold wert! Deine Meinung macht Nighture besser. Mehr Aufwand war’s nicht, versprochen. ✨</p></div>`;
