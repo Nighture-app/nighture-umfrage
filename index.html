@@ -145,7 +145,7 @@ function render(){
  ${last?`<textarea id="note" placeholder="Optional: Möchtest du noch etwas anmerken?">${esc(S.note)}</textarea>`:""}
  ${S.err?`<div class="err">${esc(S.err)}</div>`:""}
  <div class="btns"><button class="btn" id="bk">Zurück</button><button class="btn pri" id="nx" ${ready?"":"disabled"}>${last?"Absenden":"Weiter"}</button></div></div>
- <p class="small" style="text-align:center;margin-top:14px">Anonym, ohne persönliche Daten · unter einer Minute</p>`;
+`;
  requestAnimationFrame(()=>{const b=$(".bar b");if(b)b.style.width=Math.round((S.step-(ready?0:1)+off)/total*100)+"%"});
  const rg=$("#rg");if(rg){const up=()=>{const v=+rg.value;S.ans[q.id]=v;$("#sv").textContent=q.o[v];$(".sl").classList.remove("unset");document.querySelectorAll(".ticks i").forEach((x,i)=>x.classList.toggle("on",i===v));$("#nx").disabled=false;snap()};rg.addEventListener("input",up);rg.addEventListener("change",up)}
  root.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
